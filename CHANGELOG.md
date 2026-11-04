@@ -2,6 +2,13 @@
 
 ## 04/11/2026
 
+### Backend - MySQL for Local Development
+
+- Moved `main` back to MySQL for local development: `mysql-connector-j` driver, datasource URL (default port 3306) and `MySQLDialect`.
+- PostgreSQL now lives only on the `render-deploy` branch, which keeps its own driver, datasource config and `render.yaml`. Removed `render.yaml` from `main`.
+- Updated README setup steps and the sequence diagram. Setup now uses `employee/application-secrets.properties`, the file Spring imports, instead of `employee/.env`, which Spring does not load.
+- Corrected the archived AWS database in the README to MySQL.
+
 ### Backend - Render Keep-Alive Monitor
 
 - Render free-tier web services spin down after 15 minutes without inbound traffic, causing slow cold starts on the demo API.

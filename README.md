@@ -18,7 +18,7 @@
 - ✅ **Comprehensive Testing**: 40+ automated tests (Unit, Integration, E2E)
 - ✅ **Production Deployed**: Render + Neon (free tier); originally AWS EC2 + S3/CloudFront
 - ✅ **Enterprise Features**: Employee management, contract tracking, form validation
-- ✅ **Modern Stack**: TypeScript, Tailwind CSS, PostgreSQL, GitHub Actions
+- ✅ **Modern Stack**: TypeScript, Tailwind CSS, MySQL (local), PostgreSQL (demo), GitHub Actions
 
 ---
 
@@ -54,7 +54,7 @@ A deliberately boring, industry-standard enterprise stack: scalable by design, w
 
 | Layer      | Technology                                                   | Benefit                             |
 | ---------- | ------------------------------------------------------------ | ----------------------------------- |
-| DB         | PostgreSQL, JPA                                              | Relational integrity, portable data |
+| DB         | MySQL (local), PostgreSQL (demo deployment), JPA             | Relational integrity, portable data |
 | Backend    | Spring Boot, Java, Maven                                     | Industry-standard, scalable APIs    |
 | Frontend   | React, TypeScript, Vite                                      | Fewer runtime bugs, fast builds     |
 | Testing    | JUnit, Mockito, REST Assured, H2, Faker (Data seeding)       | Catches regressions before release  |
@@ -71,7 +71,7 @@ A deliberately boring, industry-standard enterprise stack: scalable by design, w
 flowchart LR
     User --> React["React App"]
     React -- "GET / POST / PATCH / DELETE /employees" --> API["Spring Boot API"]
-    API -- "SELECT / INSERT / UPDATE / DELETE" --> DB[(PostgreSQL)]
+    API -- "SELECT / INSERT / UPDATE / DELETE" --> DB[(MySQL)]
     DB --> API --> React --> User
 ```
 
@@ -156,7 +156,7 @@ npm run test     # frontend (if added)
 
 - Java 21+
 - Node.js 18+
-- PostgreSQL 14+
+- MySQL 8.0+
 
 ### Frontend (React)
 
@@ -178,17 +178,19 @@ cd employee
 
 ### Database and environment (backend)
 
-Install PostgreSQL (macOS: `brew install postgresql && brew services start postgresql`; Windows: [download](https://www.postgresql.org/download/windows/)), then:
+`main` uses MySQL for local development. The live demo uses PostgreSQL and deploys from the `render-deploy` branch, which keeps its own driver and datasource config.
+
+Install MySQL (macOS: `brew install mysql && brew services start mysql`; Windows: [download](https://dev.mysql.com/downloads/installer/)), then:
 
 ```sql
 CREATE DATABASE your_database_name;
 ```
 
-Create `employee/.env`:
+Create `employee/application-secrets.properties` (gitignored):
 
-```env
+```properties
 DB_HOST=localhost
-DB_PORT=5432
+DB_PORT=3306
 DB_NAME=your_database_name
 SPRING_DATASOURCE_USERNAME=your_user
 SPRING_DATASOURCE_PASSWORD=your_password
@@ -246,7 +248,7 @@ aws s3 sync dist/ s3://<bucket-name> --delete
 aws cloudfront create-invalidation --distribution-id <DIST_ID> --paths "/*"
 ```
 
-Archived AWS details: the backend ran as a `systemd` service behind Nginx with Let's Encrypt TLS and a local PostgreSQL. The front-end ACM certificate had to be requested in `us-east-1` (CloudFront requirement).
+Archived AWS details: the backend ran as a `systemd` service behind Nginx with Let's Encrypt TLS and a local MySQL. The front-end ACM certificate had to be requested in `us-east-1` (CloudFront requirement).
 
 ---
 
@@ -258,9 +260,9 @@ Archived AWS details: the backend ran as a `systemd` service behind Nginx with L
 | --------------------- | ------------------------------------------- | -------------------------- |
 | Frontend (React)      | S3 static site behind CloudFront            | `employeecreator.site`     |
 | Backend (Spring Boot) | EC2 (Nginx reverse proxy → systemd service) | `api.employeecreator.site` |
-| Database              | PostgreSQL, local to the EC2 instance       | —                          |
+| Database              | MySQL, local to the EC2 instance            | —                          |
 
-> **Note:** Due to AWS costs, the long-term demo deployment has migrated to Render + Neon Postgres (free tier). Config: [render.yaml](render.yaml). The AWS details above are kept for reference and the AWS workflows in `.github/workflows/` are archived (not in use).
+> **Note:** Due to AWS costs, the long-term demo deployment has migrated to Render + Neon Postgres (free tier), deployed from the `render-deploy` branch. Config: [render.yaml](https://github.com/carriegale2710/employee-creator/blob/render-deploy/render.yaml). The AWS details above are kept for reference and the AWS workflows in `.github/workflows/` are archived (not in use).
 
 ---
 
