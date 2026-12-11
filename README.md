@@ -10,7 +10,20 @@
 
 ## Project Overview
 
-**Employee Creator** is a full-stack CRUD application for managing employee records and contracts. Built over 4 weeks as a solo project, it demonstrates enterprise-level development practices including comprehensive testing, CI/CD deployment, and scalable architecture.
+Timeline: 4-5 weeks
+Team: Solo
+
+**Employee Creator** is a full-stack CRUD application for managing employee records and contracts.
+
+## Purpose
+
+Demonstrates an understanding of:
+
+- writing RESTful APIs with basic CRUD endpoints
+- building front-end UIs with React
+- integration of backend + frontend code
+- deployment of full-stack web applications
+- enterprise-level development practices including comprehensive testing, CI/CD deployment, and scalable architecture.
 
 ### Highlights
 
