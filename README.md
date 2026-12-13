@@ -305,7 +305,6 @@ I built this employee management app on my own, as a practice run of how real bu
 
 Features that are buggy / flimsy/not functional yet: -->
 
-- [4/11/26] Employee whose only contract has ended shows as `NEW_HIRE` instead of `INACTIVE` ([#55](https://github.com/carriegale2710/employee-creator/issues/55))
 - [5/08/25] Contract deletion is not fully implemented yet in front-end (WIP)
 - [4/08/25] Pagination needed for employee list to reduce API load times and improve UX
 - [4/08/25] Contract form should not have employee ID field - this is a UX issue (risk of human error)

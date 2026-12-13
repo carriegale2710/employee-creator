@@ -76,8 +76,12 @@ public class Contract {
     // NOTE - virtual field for front-end
     @JsonProperty("isActive")
     public Boolean isActive() {
-        // A contract is active (returns true) if endDate is null or after today
-        return endDate == null || endDate.isAfter(LocalDate.now());
+        // A contract is active (returns true) if it has started (startDate is
+        // null or not after today) and endDate is null or after today
+        LocalDate today = LocalDate.now();
+        boolean started = startDate == null || !startDate.isAfter(today);
+        boolean notEnded = endDate == null || endDate.isAfter(today);
+        return started && notEnded;
     }
 
 }
