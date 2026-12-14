@@ -81,4 +81,23 @@ public class EmployeeStatusTest {
         public void isActive_ContractStartingInFuture_ReturnsFalse() {
                 assertFalse(contract(TODAY.plusDays(1), null).isActive());
         }
+
+        // Same startDate: the active contract is treated as the first, in either order
+        @Test
+        public void getStatus_TiedStartDateEndedThenOpen_ReturnsNewHire() {
+                Employee employee = employeeWith(
+                                contract(TODAY.minusDays(10), TODAY.minusDays(1)),
+                                contract(TODAY.minusDays(10), null));
+
+                assertEquals(EmployeeStatus.NEW_HIRE, employee.getStatus());
+        }
+
+        @Test
+        public void getStatus_TiedStartDateOpenThenEnded_ReturnsNewHire() {
+                Employee employee = employeeWith(
+                                contract(TODAY.minusDays(10), null),
+                                contract(TODAY.minusDays(10), TODAY.minusDays(1)));
+
+                assertEquals(EmployeeStatus.NEW_HIRE, employee.getStatus());
+        }
 }

@@ -4,6 +4,7 @@ import io.carrie.employee.contract.Contract;
 import io.carrie.employee.employee.enums.EmployeeStatus;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
@@ -109,9 +110,12 @@ public class Employee {
     }
 
     private Contract getFirstContract() {
-        // Earliest contract by start date
-        List<Contract> all = getAllContracts();
-        return all.isEmpty() ? null : all.get(all.size() - 1);
+        // Earliest contract by start date. Ties go to the active contract, so the
+        // result does not depend on collection order.
+        return getAllContracts().stream()
+                .min(Comparator.comparing(Contract::getStartDate)
+                        .thenComparing(c -> !c.isActive()))
+                .orElse(null);
     }
 
     private Contract getLatestContract() {
