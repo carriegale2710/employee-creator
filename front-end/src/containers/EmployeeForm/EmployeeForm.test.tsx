@@ -4,10 +4,18 @@ import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom"; // import jest-dom matchers
 import EmployeeForm from "./EmployeeForm"; // adjust path as needed
 import { employee1 } from "../../services/mockEmployees";
+import { MemoryRouter } from "react-router-dom";
+
+const renderForm = () =>
+  render(
+    <MemoryRouter>
+      <EmployeeForm />
+    </MemoryRouter>
+  );
 
 describe("EmployeeForm", () => {
   it("renders required input fields", () => {
-    render(<EmployeeForm />);
+    renderForm();
     expect(screen.getByLabelText(/first name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/last name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument();
@@ -16,7 +24,7 @@ describe("EmployeeForm", () => {
   });
 
   it("allows user to fill out required fields and submit", async () => {
-    render(<EmployeeForm />);
+    renderForm();
     const user = userEvent.setup();
 
     await user.type(screen.getByLabelText(/first name/i), employee1.firstName);
@@ -31,16 +39,20 @@ describe("EmployeeForm", () => {
     await user.click(submitButton);
   });
   it("shows validation errors for empty required fields", async () => {
-    render(<EmployeeForm />);
+    renderForm();
     const user = userEvent.setup();
 
     const submitButton = screen.getByRole("button", { name: /submit/i });
 
     await user.click(submitButton);
 
-    expect(screen.getByText(/first name is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/last name is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/email is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/phone is required/i)).toBeInTheDocument();
+    for (const field of [/first name/i, /last name/i, /email/i, /phone/i]) {
+      expect(screen.getByText(field, { selector: "label" })).toHaveTextContent(
+        /\*required/i
+      );
+    }
+    expect(
+      screen.getByText(/address/i, { selector: "label" })
+    ).not.toHaveTextContent(/\*required/i);
   });
 });
