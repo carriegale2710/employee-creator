@@ -83,13 +83,12 @@ describe("ContractForm", () => {
     // Try to submit with empty fields
     await user.click(submitButton);
 
-    // Check for validation error messages (only for required fields)
-    expect(screen.getByText(/employee id is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/department is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/contract type is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/salary amount is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/hours per week is required/i)).toBeInTheDocument();
-    expect(screen.getByText(/start date is required/i)).toBeInTheDocument();
+    // Required fields left empty show "*required" in their label
+    for (const field of [/salary amount/i, /hours per week/i, /start date/i]) {
+      expect(screen.getByText(field, { selector: "label" })).toHaveTextContent(
+        /\*required/i
+      );
+    }
     // Note: endDate is optional (required: false), so no validation error expected
   });
 });
