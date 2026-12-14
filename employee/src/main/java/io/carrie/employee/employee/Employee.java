@@ -4,6 +4,7 @@ import io.carrie.employee.contract.Contract;
 import io.carrie.employee.employee.enums.EmployeeStatus;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
@@ -20,6 +21,10 @@ import lombok.*;
 @Entity
 @Table(name = "employees")
 public class Employee {
+
+    // An employee is a NEW_HIRE while their first contract is active and
+    // started within this many days
+    public static final int NEW_HIRE_PERIOD_DAYS = 90;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,14 +59,23 @@ public class Employee {
 
     public EmployeeStatus getStatus() {
 
+        // eg. "Is this employee new ?"
+        if (isNewHire())
+            return EmployeeStatus.NEW_HIRE;
+
         if (hasActiveContract())
             return EmployeeStatus.ACTIVE;
 
-        // eg. "Is this employee new ?"
-        if (getContractCount() == 1)
-            return EmployeeStatus.NEW_HIRE;
+        return EmployeeStatus.INACTIVE; // no contract, or all have ended
+    }
 
-        return EmployeeStatus.INACTIVE; // safer assumption
+    private boolean isNewHire() {
+        // First contract is still active and started within the new hire period
+        Contract first = getFirstContract();
+        return first != null
+                && first.isActive()
+                && first.getStartDate() != null
+                && !first.getStartDate().isBefore(LocalDate.now().minusDays(NEW_HIRE_PERIOD_DAYS));
     }
 
     public boolean hasActiveContract() {
@@ -93,6 +107,15 @@ public class Employee {
         return getAllContracts().stream()
                 .filter(Contract::isActive)
                 .toList();
+    }
+
+    private Contract getFirstContract() {
+        // Earliest contract by start date. Ties go to the active contract, so the
+        // result does not depend on collection order.
+        return getAllContracts().stream()
+                .min(Comparator.comparing(Contract::getStartDate)
+                        .thenComparing(c -> !c.isActive()))
+                .orElse(null);
     }
 
     private Contract getLatestContract() {
