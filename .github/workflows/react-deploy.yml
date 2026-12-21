@@ -1,15 +1,8 @@
 name: Deploy React App to AWS S3 and CloudFront (Not in Use) # frontend now migrated to Render hosting
 
+# Automatic push / PR-merge triggers removed while the front-end is hosted on Render,
+# so merging front-end changes no longer syncs to S3. Run it by hand if ever needed.
 on:
-  push:
-    branches: ["main"]
-    paths: ["front-end/**"] # Only run if something in front-end changes
-
-  pull_request:
-    branches: ["main"]
-    types: [closed]
-    paths: ["front-end/**"]
-
   workflow_dispatch: # Allows you to run this workflow manually from the Actions tab
 
 permissions:

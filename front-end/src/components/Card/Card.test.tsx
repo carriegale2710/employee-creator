@@ -5,13 +5,24 @@ import Card from "./Card";
 import { employee1 } from "../../services/mockEmployees";
 
 describe("Card", () => {
-  it("has Edit and Delete buttons", () => {
+  it("renders the buttons it is given", () => {
     render(
       <MemoryRouter>
-        <Card employee={employee1} />
+        <Card
+          employee={employee1}
+          buttons={[
+            <button key="view">View Profile</button>,
+            <button key="add">Add Contract</button>,
+          ]}
+        />
       </MemoryRouter>
     );
-    expect(screen.getByRole("button", { name: /Edit/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /view profile/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /add contract/i })
+    ).toBeInTheDocument();
   });
 
   it("renders text content", () => {
